@@ -224,7 +224,8 @@ simulation_setup <- data.frame(
     "Simulation task",
     "Distribution",
     "Sample sizes",
-    "Number of replications",
+    "Unconatimated - Number of replications",
+    "Conatimated - Number of replications",
     "Contamination proportion",
     "Contamination distribution",
     "Running time"
@@ -235,7 +236,8 @@ simulation_setup <- data.frame(
     "Random generation, estimator evaluation, bootstrap and contamination analysis",
     "Fisk (Log-logistic)",
     "100, 500, 5,000",
-    "150 per parameter configuration and sample size (uncontaminated), 50 per parameter configuration and sample size (contaminated)",
+    "150 per parameter configuration and sample size",
+    "50 per parameter configuration and sample size",
     "10%",
     "Uniform(5, 15)",
     "15 minutes for entire markdown"
@@ -487,7 +489,7 @@ knitr::kable(
 ```
 
   For a Fisk distribution with a shape parameter of 5, the average sample median approaches the theoretical population median as the sample size increases, which is consistent with the result shown above (See 2.2.1). The average sample standard deviation remains relatively stable across different sample sizes, as the population variance exists for this shape parameter. Furthermore, the average skewness is well above 2, inditating highly skewed density. The sample kurtosis is also above 3, suggesting a leptokurtic distribution with heavier tails than a normal distribution.  
-In contrast, the result for shape parameter equals 1.11 show significantly greater instability, particularly the average sample standard deviation, skewness and kurtosis. Although the average sample median continues to approach the theoretical scale paprameter as thr sample size increases, the other statistics do not seem to converge despite increasing sample sizes. This is because the variance exists only when the shape parameter is greater than 2, skewness when it is greater than 3, and kurtosis when it is greater than 4 (@noauthor_loglogisticdistributionwolfram_nodate). The heavy right tail increases the likelihood of generating extreme values, particularly as the sample size increases. This leads to the failure to converge shown in table \@ref(tab:stat-shape1).  
+In contrast, the result for shape parameter equals 1.11 show significantly greater instability, particularly the average sample standard deviation, skewness and kurtosis. Although the average sample median continues to approach the theoretical scale paprameter as thr sample size increases, the other statistics do not seem to converge despite increasing sample sizes. This is because the variance exists only when the shape parameter is greater than 2, skewness when it is greater than 3, and kurtosis when it is greater than 4 (@noauthor_loglogisticdistributionwolfram_nodate). The heavy right tail increases the likelihood of generating extreme values, particularly as the sample size increases. This leads to the failure to converge shown in Table \@ref(tab:stat-shape1).  
 
 ## Assesment of pseudorandom variable generator.  
 
@@ -750,7 +752,7 @@ knitr::kable(
 )
 ```
   
-  The Kolmogorov–Smirnov (KS) goodness-of-fit test was conducted to evaluate whether the generated random variables follow the theoretical Fisk distribution. As can be seen from \@(tab:ks-output)At a 5% significance level, most parameter configurations produced p-values greater than 0.05, indicating insufficient evidence to reject the null hypothesis that the generated samples follow the specified theoretical distribution. Furthermore, the KS statistics decrease as the sample size increases, suggesting that the empirical cumulative distribution function becomes closer to the theoretical cumulative distribution function. One exception occurs for the scale parameter of 7.39 with a sample size of 500, where the p-value is approximately 0.05. Overall, the results provide evidence supporting the performance of the random variable generation procedure.  
+  The Kolmogorov–Smirnov (KS) goodness-of-fit test was conducted to evaluate whether the generated random variables follow the theoretical Fisk distribution. As can be seen from Table \@ref(tab:ks-output), at a 5% significance level, most parameter configurations produced p-values greater than 0.05, indicating insufficient evidence to reject the null hypothesis that the generated samples follow the specified theoretical distribution. Furthermore, the KS statistics decrease as the sample size increases, suggesting that the empirical cumulative distribution function becomes closer to the theoretical cumulative distribution function. One exception occurs for the scale parameter of 7.39 with a sample size of 500, where the p-value is approximately 0.05. Overall, the results provide evidence supporting the performance of the random variable generation procedure.  
 
 ## Comparison of estimates from MLE method and PWM method.  
 
@@ -1100,6 +1102,7 @@ knitr::kable(
   col.names = c("Sample size","Shape","Scale","Shape MLE","Shape MLE 95%CI","Shape PWM","Shape PWM 95% CI"),
   booktabs = TRUE,
   align = "c"
+
 )
 ``` 
 

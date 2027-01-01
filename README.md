@@ -1,5 +1,9 @@
 # Log-Logistic Distribution Simulation Study
 
+## Github link: 
+
+https://github.com/ngamihimihi/Fisk-Dist-Simulation
+
 ## Overview
 
 This project investigates pseudorandom number generation from the Log-Logistic (Fisk) distribution and compares Maximum Likelihood Estimation (MLE) and Probability-Weighted Moments (PWM) for parameter estimation.
