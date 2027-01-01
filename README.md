@@ -49,12 +49,12 @@ tinytex::install_tinytex()
 
 ## Running the Analysis
 
-Open `Assignment2.Rmd` in RStudio and click **Knit** to generate the PDF report.
+Open `Fisk-distribution-simulation.Rmd` in RStudio and click **Knit** to generate the PDF report.
 
 Alternatively, run:
 
 ```r
-rmarkdown::render("Assignment2.Rmd")
+rmarkdown::render("Fisk-distribution-simulation.Rmd")
 ```
 
 ## Reproducibility
