@@ -1,0 +1,1705 @@
+---
+title: "Assignment2"
+author: "Nga Nguyen,300451544"
+date: "`r Sys.Date()`"
+output: 
+    bookdown::pdf_document2:
+        number_sections: true
+bibliography: citations.bib
+---
+# Introduction
+  
+  The Log-logistic distribution (LLD) or Fisk Distribution was first proposed by Peter Fisk as a distribution suitable for modelling income in 1961(@b247dc7e-8d56-3809-acae-f10d45eb9985). Ever since , the distribution was used in many field, including economics (@b247dc7e-8d56-3809-acae-f10d45eb9985), hydrology (@4c455689-1425-3d9b-9ecf-7914eabc191c), survival analysis (@c805b4ab-e800-32c5-bc8b-987eddc4c875). LLD has a very similar shape to a lognormal distribution.  Its close-form density function and more flexible hazard function gain appeal to statisticians in different area . A LLD random variable is related to a logistic distribution random variable the same way a log normal distribution random variable is related to a normal disbutrition. The logarithmic value of a LLD random variable will follow a logistic distribution (@4c455689-1425-3d9b-9ecf-7914eabc191c).  
+  
+  One particular log-logistic distrbition is characterised by a shape parameter a and a scale parameter b. In statistical applications, estimating these parameter from observed data is necessary to describe the underlying distribution and make inferences about the population. Several estimation methods are available, including Maximum Likelihood Estimation (MLE) and Probability-Weighted Moments (PWM).  
+  
+  MLE is a widely used parameter estimation method because, under suitable regularity conditions, its estimators possess desirable asymptotic properties, including consistency and asymptotic normality (@reath-improved-mle-estimate-lld). The method involves constructing a likelihood function based on the observed data and identifying the parameter values that maximise the likelihood. In the context of the LLD, MLE can therefore be used to estimate its shape and scale parameters.   
+  
+  Alternatively, Shoukri et al. (1988) investigated Probability-Weighted Moments as an approach to estimating the parameters of the LLD. PWM provides another estimation framework based on moments that incorporate the distribution function.   
+
+  
+  Comparing MLE and PWM is therefore useful for understanding how their estimation performance differs under various conditions and sample sizes. Preliminary findings from this experiment suggest that both MLE and PWM can provide reasonable estimates of the LLD parameters when data are generated from the specified distribution, particularly as the sample size increases. However, their performance appears to vary depending on the shape parameter and the tail characteristics of the distribution. The introduction of contamination also affects the accuracy of both estimators, with PWM showing greater sensitivity in several of the investigated configurations. These findings highlight the importance of evaluating estimator performance under both uncontaminated and contaminated conditions.  
+
+# Methodology
+
+## Log-logistic pseudorandom generator.
+  
+  Fisk distribution can be sampled from the base logistic distribution, using the formula: 
+$$
+X=\exp(Y)
+$$ 
+
+  
+  With $Y\rightarrow R$, Y is from a logistic distribution, with the probability density function: 
+
+$$
+\frac{1}{s}\frac{\exp(-\frac{y-\mu}{s})}{(1+exp(-\frac{y-\mu}{s}))^2}
+$$
+
+where $\mu$ is the location center and s is the scale factor. X is then obtained by transforming $X=\exp(Y)$, where X is non-negative real number.
+The density function of X is as following (@flexsurv-package): 
+
+$$
+f(x|a,b)=\frac{\frac{a}{b}(\frac{x}{b})^{a-1}}{{(1+(\frac{x}{b})^a})^2}
+$$
+  
+  Where a is the shape parameter and b is scale parameter. The relationship between $a,s,b,\mu$ is as follow:  
+$$
+a=\frac{1}{s}, b=\exp(\mu)
+$$
+  
+  The culmulative distribution function is (@b247dc7e-8d56-3809-acae-f10d45eb9985):
+$$
+F(x)=[1+(\frac{x}{b})^{-a}]^{-1}
+$$
+
+## Assessing the quality of generator.  
+  
+  Before drilling further into the experiment, it is important to verify the output from the pseudo-random variable to ensure the output follow a log-logistric distribution. The quality of the random variable will be assessed using the following quality:  
+- Sample median and scale parameter comparison.  
+- Ploting the sample density against the theoratical density.  
+- Kolmogorov Goodness-of-Fit Test.  
+
+### Sample median converges to scale parameter.
+
+  For any distribution, the median point is where the culmulative probabiliry equals 50%. For a variable from a LLD however, the median of the sample is also the scale parameter as show in the following mathematical procedure:  
+
+$$
+[1+(\frac{x}{b})^{-a}]^{-1}=0.5
+$$
+$$
+[1+(\frac{x}{b})^{-a}]=2
+$$
+$$
+(\frac{x}{b})^{-a}=1
+$$
+$$
+\frac{x}{b}=1
+$$
+$$
+x=b
+$$
+  
+  Therefore, the sample median should converge toward the scale parameter. This will be used as one of the method to evaluate the quality of sample generation.
+  In this experience, median will be calculated using function quantile, with type parameter set to 8. Quantile type 8 in a research by Hyndman and Fan in 1996 showed to provide median-unbiased regardless of the underlying distribution (@quantile-sample). This is relevant to Fisk distribution where the sample distribution may exhibit positive skewness. 
+
+### Comparing density functions between pseudogenerated variables and theoretical density.  
+  
+  Another approach to assess the quality of the variables generated from the pseudo generated process is to compare the distribution against the theoretical density. The density from the pseudo-random variables should fit neatly underneath the theoretical density line if they both come from the same distribution.  
+
+### Kolmogorov Goodness-of-Fit Test.   
+  
+  The Kolmogorov Goodness-of-Fit Test is used to test if the culmulative function we wish to compare is the same to the hypothesized culmulative distribution function (@45e251e1-e12b-3bce-b1a2-da8f4c1c2382). 
+
+  The null hypothesis: $H_0:F(x)=H(x)$.  
+
+  Where $F(x)$ is the culmulative distribution obtained from the pseudoransom log-logistic distribution generator. $H(x)$ is the theoretical culmulative distribution obtain by using the pllogis function from the flexsurv package (@loglogistic_r). The test statistic used is D, which shows the difference between the culmulative density of interest and the theoretical counterpart. The 5% significance level will be used to determined if the null hypothesis is accepted for rejected.   
+
+## Parameter estimation. 
+
+### Maximum likelihood Estimates (MLE).  
+  
+  Given {$X_1,X_2,X_3, ...,X_n$} drawn from the log-logistic distribution, the log likelihood function is:  
+$$
+L_x=\Pi^{n}_{i=1}\frac{\frac{a}{b}(\frac{x_i}{b})^{a-1}}{{(1+(\frac{x_i}{b})^a})^2}
+$$
+$$
+l_y=\Sigma^{n}_{i=1}log(\frac{\frac{a}{b}(\frac{x_i}{b})^{a-1}}{{(1+(\frac{x_i}{b})^a})^2})
+$$
+$$
+l_y=\Sigma^{n}_{i=1}log(\frac{\frac{a}{b}(\frac{x_i}{b})^{a-1}}{{(1+(\frac{x_i}{b})^  a})^2})
+$$
+$$
+l_x=nlog(a)-nlog(b)+(a-1)\Sigma^{n}_{i=1}log(x_i)-(b-1)nlog(b)-2\Sigma^{n}_{i=1}log((\frac{b^{a}+x_i^{a}}{b^a}))
+$$
+$$
+l_x=nlog(a)+(a-1)\Sigma^{n}_{i=1}log(x_i)-anlog(b)-2\Sigma^{n}_{i=1}log(b^{a}+x_i^{a})+2nalog(b)
+$$
+$$
+l_x=nlog(a)+(a-1)\Sigma^{n}_{i=1}log(x_i)-2\Sigma^{n}_{i=1}log(b^{a}+x_i^{a})+nalog(b)
+$$
+
+  
+  As the partial derivatives with respect to a or b both involve finding the derivatives of $2\Sigma^{n}_{i=1}log(b^{a}+x_i^{a})$ with respect to a and b, and the partial derivatives would still include the other parameters and hence would not be possible to solve explicitly for a and b algebraically. Hence the following method will be deployed to solve for a and b numerically via optimization.  
+  
+  In this experiment, Optim function from Stats R package will be used to estimated shape and scale parameter by maximizing the log-likelihood found above (@stat-package). The optimize method used will be "L-BFGS-B" due to its ability to specify upper and lower bound for the search area. This will ensure the efficiency of the optimsing routine. Parameters of a LLD are non-negative, therefore, the lower bound of 0 could be set to prevent wasting computunational efficiency.  
+
+### Probability-weighed moments (PWM).  
+
+  
+  Probability weighed moments (PWM) was a new class of moments introduced by Greenwood et al (1979) (@greenwood-pwm). It is used for distribution whose culmulative function can be written in a inverse form (@4c455689-1425-3d9b-9ecf-7914eabc191c). According to Shoukri et al (1988), the probability-weighed moments for Fisk distribution of order r is defined as:  
+$$
+W_{r}=\frac{b\Gamma(r+1+\frac{1}{a})\Gamma(1-\frac{1}{a})}{\Gamma(r+2)}
+$$
+  
+  With the $0^{th}$ and $1^{st}$ order moments are:
+$$
+W_{0}=\frac{b\pi}{a}(\sin\frac{\pi}{a})^{-1}
+$$
+$$
+W_{1}=\frac{1+a}{a}W_{0}
+$$
+  
+  For a given a random sample of size n from the log-logistic distribution,
+the $r^{th}$ moment of the unbiased estimator $W_{r}$ is defined as:  
+$$
+\hat{W_{r}}=n^{-1}\Sigma^{n}_{j=1}x_{j:n}\Pi^{r}_{i=1}\frac{j-i}{n-i}
+$$
+  
+  With  $r=0$, $\hat{W}_0$ equals:  
+$$
+\hat{W_{0}}=n^{-1}\Sigma^{n}_{j=1}x_{j:n}=\bar{X}
+$$
+  
+  With  $r=1$, $\hat{W}_1$ equals:  
+$$
+\hat{W_{1}}=n^{-1}\Sigma^{n}_{j=1}x_{j:n}\frac{j-1}{n-1}
+$$
+  
+  Parameter $\hat{a}$ and $\hat{b}$ are the parameters estimates for $\hat{W}_r$, can be calculated using the following formula:  
+$$
+a^{*}=\frac{\hat{W}_0}{2\hat{W}_1-\hat{W}_0}
+$$
+$$
+b^{*}=\frac{\hat{W}^{2}_{0}\sin(\frac{\pi}{a^{*}})}{\pi(2\hat{W}_1-\hat{W}_0)}
+$$
+  
+  Hence from a pseudorandom sample obtained from the variable generator for Log-logistic Distribution, it is possible to generate estimate $\tilde{(a,b)}$ using probability weighed generators.  
+
+## Efron Bootstrap Sampling Method.  
+
+  For any pseudo-random variable sample, when estimating the distribution parameters, it is important to understand if the estimates obtained from the sample is biased or not, and if it is, adjusted for such bias.  
+
+  
+  Efron (1993) introduce bootstrap as a method to identify the existence of bias and adjust for it if there is any (@efron1993introduction). This could help improve the quality of estimates and also provide a more reliable confidence intervals for them.
+  
+  According to Manly (2020), the bias can be estimated using:  
+$$
+Bias(\theta)\approx \bar{\theta}_{B}^{*}-\hat{\theta}
+$$
+  
+  Where $\bar{\theta}_{B}^{*}$ is the mean of bootstrap estimates from B samples, $\hat{\theta}$ is the estimate obtained from original sample. $Bias(\theta)$ is the bias term.  
+  
+  The biased-corrected estimates is obtained by
+$$
+\hat\theta_{BC}=\hat{\theta}-Bias(\theta)=2\hat{\theta}-\bar{\theta}_{B}^{*}
+$$
+  
+  In the experiment, bias term will be evaluate by applying non-parametric bootstrap method, given that the assessment of the sample obtained from the pseudo-random variable generator does not show traits that violate the characteristics of the log-logistic distribution (Discussed in section 2.2). The first replication for each sample size will be used for bootstrapping. Biases obtained from each sample size will be used for comparison.  
+  
+  Each bootstrap sample will be sampled with replacement from the original sample. For each bootstrap sample, the estimated shape and scale parameter will be recorded and later on used to calculated the average bootstrapped estimates. The difference between this bootstrapped estimates and the original estimated obtained from sample will give an indication for potential bias.  
+  
+  The same methodology to evaluate bias will be used for both estimates obtained from MLE via numerical method and estimates obtained from PWM method.  
+
+## Confidence Interval.
+  
+  Log-logistic distriubtion often has a heavy right tail distribution, making standard confidence interval (CI) not valid. This is because the standard CI assumes a normal distribution for the underlying data. To also account for the possibility of bias when estimating parameter, the simulation will adopt the percentile confidence interval by Hall Peter (1992) that the percentile should mimic the distribution of interest instead of assuming symetrical distribution (@noauthor_randomization_2020).  
+$$
+Prob(2\hat{\theta}-\hat{\theta}_{H}<\theta<2\hat{\theta}-\hat{\theta}_{L})=1-\alpha
+$$
+  
+  Where $\theta$ is the true parameter estimate,$\hat{\theta}$ is the original estimate from observation, $\hat{\theta}_{L},\hat{\theta}_{H}$ are the lower and upper quantile of the bootstrap distribution. If 5% critical level is chosen, the $\hat{\theta}_{L},\hat{\theta}_{H}$ will correspond to the $\hat{\theta}_{0.025},\hat{\theta}_{0.975}$ values. 
+
+## Contamination analysis.
+
+  When estimating paramters, besides ensuring the output is free from biases, providing a confidence range for the estimates, it is also important to evaluate the estimate's level of robustness. A study by Ma Zh. et al (2022) on the robustness of log-logistic parameter estimation has proposed multiple methods to introduce contaminations into the sample and evaluate estimates quality. The log-logistic distribution is right-tailed heavy, therefore it would of interest to evaluate the performance when there are contamination which weaken the right-tailed characteristics. The orginal simulation result will be compared with a result including contamination coming from:  
+
+- A uniform distribution on the interval (5,15).  
+
+  
+  This is because for the (scale,shape) configuration chosen, the right-tailed tends to flatten after 5. Therefore, increasing observation generated from such area using the uniform distribution will help to observe how the estimate behaved when there is more points in such area. 
+
+# Simulation study.  
+  
+  The experiment focus on generating pseudo-random variables from a log-logistic distribution using Monte Carlo Simulation.  
+
+  
+  Simulation setup:  
+
+```{r simulationconfig, echo=FALSE}
+simulation_setup <- data.frame(
+  Setting = c(
+    "Random seed",
+    "Random number generator",
+    "Simulation task",
+    "Distribution",
+    "Sample sizes",
+    "Number of replications",
+    "Contamination proportion",
+    "Contamination distribution",
+    "Running time"
+  ),
+  Configuration = c(
+    "544",
+    "Mersenne-Twister",
+    "Random generation, estimator evaluation, bootstrap and contamination analysis",
+    "Fisk (Log-logistic)",
+    "100, 500, 5,000",
+    "150 per parameter configuration and sample size (uncontaminated), 50 per parameter configuration and sample size (contaminated)",
+    "10%",
+    "Uniform(5, 15)",
+    "15 minutes for entire markdown"
+  )
+)
+
+knitr::kable(
+  simulation_setup,
+  caption = "Simulation experimental setup",
+  align = c("l", "l"),
+  booktabs = TRUE,
+  hold_position = TRUE
+)
+```
+  
+  The list of R package used is the experiment is as below: 
+
+```{r r-package,echo=FALSE}
+package_list <- data.frame(
+  Package = c(
+    "flexsurv",
+    "tidyr",
+    "dplyr",
+    "ggplot2",
+    "moments",
+    "dgof",
+    "stats"
+  ),
+  Purpose = c("Log-logistic Density",
+              "Data Cleaning",
+              "Data Cleaning/processing",
+              "Visualization",
+              "Sknewness and Kurtosis calculation",
+              "Kolmogorov Goodness-of-Fit Test",
+              "Calculate Logistic Density")
+)
+
+knitr::kable(
+  package_list,
+  caption = "R Packge Usage",
+  align = c("l","l"),
+  booktabs = TRUE,
+  hold_position = TRUE
+)
+```
+  
+  The simulation will used multiple shape-scale configuration:  
+
+```{r paraconfig,echo=FALSE}
+parameter_table <- data.frame(
+  Parameter = c(
+    "$\\mu$",
+    "$s$",
+    "Shape ($a = 1/s$)",
+    "Scale ($b = e^\\mu$)"
+  ),
+  Values = c(
+    "0, 1, 2",
+    "0.2, 0.9",
+    "5, 1.11",
+    "1, 2.718, 7.389"
+  ),
+  Description = c(
+    "Logistic distribution location parameter",
+    "Logistic distribution scale parameter",
+    "Log-logistic distribution shape parameter",
+    "Log-logistic distribution scale parameter"
+  )
+)
+```
+```{r parameterconfig,echo=FALSE}
+knitr::kable(
+  parameter_table,
+  caption = "Simulation parameter configurations",
+  align = c("l", "c", "l"),
+  booktabs = TRUE,
+  escape = FALSE,
+  hold_position = TRUE
+)
+```
+
+  The quality of pseudo-random variable generator will be assessed using methods discussed in section 2.2.
+
+  The experiment will also investigate the performance of Maximum likelihood estimator (MLE) and Probability-weigh estimator (PWM) in estimating the shape and scale of the LLD. The performance of the estimators will be assessed using multiple parameter configurations (see Table \@ref(tab:parameterconfig)) and sample sizes.   
+
+  For each parameter configuration and sample size, the first replication will be selected as the original sample for bootstrap resampling. The bootstrap estimates will then be used to assess the bias and variability of the parameter estimates. Where bias is identified, bias correction will be applied to evaluate whether it improves estimation accuracy.  
+
+  The performance of the parameter estimation methods will also be evaluated under contaminated data. Given the heavy right tail of the log-logistic distribution (LLD), it is of interest to investigate how additional observations from the upper tail affect parameter estimation. To introduce contamination, 10% of the observations will be drawn from a uniform distribution \(U(5,15)\), while the remaining 90% will be generated from the LLD. This contamination introduces additional observations in the upper range of the data, allowing the robustness of MLE and PWM parameter estimates to be assessed in the presence of potential outliers.
+
+# Result
+```{r library,include=FALSE}
+knitr::opts_chunk$set(
+
+  echo = TRUE,
+
+  warning = FALSE,
+
+  message = FALSE
+
+)
+library(flexsurv)
+library(ggplot2)
+library(tidyr)
+library(dgof)
+library(moments)
+library(dplyr)
+library(kableExtra)
+```
+
+## Median, Standard Deviation, Skewness and Kurtosis.
+
+```{r tab-lld-generator,echo=FALSE}
+#####generate_log_logistic
+# Set seed
+
+
+set.seed(seed=544, kind="Mersenne-Twister")
+
+# Define generator function
+generate_log_logistic <-function(mu,s,n) {
+  mu <- mu #Mean of the distrbution
+  s <- s #Scale of the distribution
+  n <- n # sample size
+  y_samples<-rlogis(n,location = mu,scale=s)
+  x_samples<-exp(y_samples)
+  return(x_samples)
+}
+
+
+#####Parameter config
+#Set value for mu and s
+
+# Define values for mu and s
+mu_values <- seq(0, 2, by =  1)
+s_values <- seq(0.2, 1.5, by = 0.7)
+
+# Generate parameter combinations
+parameter_grid <- expand.grid(
+  mu = mu_values,
+  s = s_values
+)
+
+# Convert to Fisk shape and scale
+parameter_grid$shape <- 1 / parameter_grid$s
+parameter_grid$scale <- exp(parameter_grid$mu)
+
+#Generate sample with 
+sample_size<-c(100,500,5000) # Sample size of 100,500 and 5000
+rep<-150
+output <- data.frame()
+samples <- data.frame()
+
+
+# loop thourgh parameter
+for (p in 1:nrow(parameter_grid)) {
+  #Extract parameters
+  mu <- parameter_grid$mu[p]
+  s <- parameter_grid$s[p]
+  shape <- parameter_grid$shape[p]
+  scale <- parameter_grid$scale[p]
+  
+    for (n in sample_size) {
+      for (r in 1:rep){
+  
+  x_samples <- generate_log_logistic(mu, s, n)
+  
+  #Store sample median
+  output<-rbind(output,
+                data.frame(mu=mu,
+                           s=s,
+                           shape=shape,
+                           scale=scale,
+                           sample_size=n,
+                           replication=r, 
+                           sample_median=stats::quantile(x_samples,
+                                                  probs =0.5,
+                                                  type = 8)
+                           )
+                )
+  #Store generated observations
+      samples <- rbind(
+        samples,
+        data.frame(
+          mu = mu,
+          s = s,
+          shape = shape,
+          scale = scale,
+          sample_size = n,
+          replication = r,
+          x = x_samples
+        )
+      )
+  }
+  }
+}
+
+```
+
+
+```{r overall-stats,echo=FALSE}
+sample_moments <- samples %>%
+  group_by(sample_size, shape, scale) %>%
+  summarise(
+    sample_median = quantile(x,probs = 0.5,type=8,na.rm =TRUE),
+    sample_sd = sd(x),
+    sample_skewness = moments::skewness(x),
+    sample_kurtosis = moments::kurtosis(x),
+    .groups = "drop"
+  )
+
+moment_summary <- sample_moments %>%
+  group_by(sample_size, 
+           shape=round(shape,2), 
+           scale=round(scale,2)) %>%
+  summarise(
+    mean_of_medians = round(mean(sample_median),4),
+
+    mean_of_sds = round(mean(sample_sd),4),
+
+    mean_skewness = round(mean(sample_skewness),4),
+    mean_kurtosis = round(mean(sample_kurtosis),4),
+    
+
+    .groups = "drop"
+  )
+```
+```{r stat-shape5,echo=FALSE}
+knitr::kable(
+  moment_summary%>%
+    filter(shape == 5) %>%
+    select(sample_size,scale,mean_of_medians,mean_of_sds,mean_skewness,mean_kurtosis),
+  col.names = c("Sample Size","Scale","Avg. Median","Avg. Standard deviation" ,"Avg. Sknewess)","Avg. Kurtosis"),
+  caption = "Descriptive Statistics for Fisk Distribution (Shape = 5)",
+  booktabs = TRUE,
+  hold_position = TRUE
+)
+```
+
+```{r stat-shape1,echo=FALSE}
+knitr::kable(
+  moment_summary%>%
+    filter(shape == 1.11) %>%
+    select(sample_size,scale,mean_of_medians,mean_of_sds,mean_skewness,mean_kurtosis),
+  col.names = c("Sample Size","Scale","Avg. Median","Avg. Standard deviation" ,"Avg. Skewness)","Avg. Kurtosis"),
+  caption = "Descriptive Statistics for Fisk Distribution (Shape = 1.11)",
+  booktabs = TRUE,
+  hold_position = TRUE
+)
+```
+
+  For a Fisk distribution with a shape parameter of 5, the average sample median approaches the theoretical population median as the sample size increases, which is consistent with the result shown above (See 2.2.1). The average sample standard deviation remains relatively stable across different sample sizes, as the population variance exists for this shape parameter. Furthermore, the average skewness is well above 2, inditating highly skewed density. The sample kurtosis is also above 3, suggesting a leptokurtic distribution with heavier tails than a normal distribution.  
+In contrast, the result for shape parameter equals 1.11 show significantly greater instability, particularly the average sample standard deviation, skewness and kurtosis. Although the average sample median continues to approach the theoretical scale paprameter as thr sample size increases, the other statistics do not seem to converge despite increasing sample sizes. This is because the variance exists only when the shape parameter is greater than 2, skewness when it is greater than 3, and kurtosis when it is greater than 4 (@noauthor_loglogisticdistributionwolfram_nodate). The heavy right tail increases the likelihood of generating extreme values, particularly as the sample size increases. This leads to the failure to converge shown in table \@ref(tab:stat-shape1).  
+
+## Assesment of pseudorandom variable generator.  
+
+```{r sample-median, echo=FALSE, fig.cap="Distribution of sample medians"}
+# Set reference and factor groups
+plot_shape_5 <- output[
+ output$shape== 5 ,
+]
+reference_data <- unique(
+  plot_shape_5[c("sample_size", "shape", "scale")]
+)
+
+output$sample_size <- factor(
+  output$sample_size,
+  levels = c(100, 500, 5000)
+)
+
+output$shape <- factor(
+  output$shape,
+  levels = sort(unique(output$shape))
+)
+
+output$scale <- factor(
+  output$scale,
+  levels = sort(unique(output$scale))
+)
+
+#Plot sample density
+ggplot(plot_shape_5, aes(x = sample_median)) +
+  geom_density(linewidth = 1.2) +
+  # Theoretical median
+  geom_vline(
+    data = reference_data,
+    aes(xintercept = as.numeric(as.character(scale))),
+    colour = "red",
+    linetype = "dashed"
+  ) +
+   # Label corresponding to each theoretical median
+  geom_text(
+    data = reference_data,
+    aes(
+        x = as.numeric(as.character(scale)),
+      y = Inf,
+      label = paste("Median =", round(as.numeric(as.character(scale)), 3))
+    ),
+    colour = "red",
+    size = 2.5,
+    hjust = -0.5,
+    vjust = 4
+  ) +
+  xlab("Sample median") +
+  ylab("Density of sample median") +
+  facet_grid(sample_size~shape+scale,
+             labeller=label_both,
+             scales="free")+
+  theme_minimal()
+```
+  
+  Figure \@ref(fig:sample-median) illustrates the sampling distribution of the sample median under different scale parameters and sample sizes, with the shape parameter at 5. The sample median distributions are centred around their corresponding theoretical population medians, indicated by the red dashed lines. As expected, increasing the scale parameter shifts the distribution of the sample median towards a higher value, since the population median of the log-logistic distribution is equal to its scale parameter. Furthermore, increasing the sample size from 100 to 5,000 results in a narrower and more concentrated sample median around the theoretical median. This indicates a reduction in sampling variability and demonstrates the consistency of the sample median as the sample size increases.
+
+## Density distribution of pseudo-random variable generator compared to theoretical density.  
+
+```{r density-comparison-shape5,echo=FALSE,fig.cap="Log-logistic distribution comparison, Shape =5"}
+#plot only shape=5 
+plot_data_shape5 <- samples[
+  (samples$replication == 1) & (samples$shape==5)
+  ,
+]
+
+#Theoratical denisty
+x_grid <- seq(0.01, 10, length.out = 1000)
+
+density_data <- do.call(
+  rbind,
+  lapply(seq_len(nrow(parameter_grid)), function(i) {
+
+    data.frame(
+      x = x_grid,
+      density = flexsurv::dllogis(
+        x_grid,
+        shape = parameter_grid$shape[i],
+        scale = parameter_grid$scale[i]
+      ),
+      shape = parameter_grid$shape[i],
+      scale = parameter_grid$scale[i]
+    )
+  })
+)
+#plot only shape=5 
+density_data_shape_5 <- density_data[density_data$shape==5,]
+
+#Round Scale
+density_data_shape_5$scale <- sprintf("%.2f", density_data_shape_5$scale)
+plot_data_shape5$scale <- sprintf("%.2f", plot_data_shape5$scale)
+
+# Plot
+ggplot(plot_data_shape5, aes(x = x)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    binwidth = 0.5,
+    fill = "lightgrey",
+    colour = "white"
+  ) +
+
+  geom_line(
+    data = density_data_shape_5,
+    aes(x = x, y = density),
+    inherit.aes = FALSE,
+    colour = "red",
+    linewidth = 1
+  ) +
+  facet_grid(sample_size~shape+scale,
+             labeller=label_both,
+             scales="free")+
+  coord_cartesian(xlim = c(0, 10), ylim = c(0, 1.5)) +
+  labs(
+    title = "Log-logistic distribution comparison",
+    x = "X",
+    y = "Density"
+  ) +
+  theme( 
+    plot.title = element_text(hjust = 0.5)
+    ) +
+ theme_minimal()
+```
+
+
+```{r density-shape1,echo=FALSE,fig.cap="Log-logistic distribution comparison, shape = 1.11"}
+#plot only shape=1.11
+plot_data_shape1 <- samples[
+  (samples$replication == 1) & (round(samples$shape,2)==1.11)
+  ,
+]
+#Theoratical denisty
+x_grid <- seq(0.01, 5, length.out = 1000)
+
+density_data <- do.call(
+  rbind,
+  lapply(seq_len(nrow(parameter_grid)), function(i) {
+
+    data.frame(
+      x = x_grid,
+      density = flexsurv::dllogis(
+        x_grid,
+        shape = parameter_grid$shape[i],
+        scale = parameter_grid$scale[i]
+      ),
+      shape = parameter_grid$shape[i],
+      scale = parameter_grid$scale[i]
+    )
+  })
+)
+#plot only shape=1.11
+density_data_shape_1 <- density_data[round(density_data$shape,2)==1.11,]
+#Round shape and scale 
+plot_data_shape1$shape <- sprintf("%.2f", plot_data_shape1$shape)
+density_data_shape_1$shape <- sprintf("%.2f", density_data_shape_1$shape)
+plot_data_shape1$scale <- sprintf("%.2f", plot_data_shape1$scale)
+density_data_shape_1$scale <- sprintf("%.2f", density_data_shape_1$scale)
+
+
+# Plot
+ggplot(plot_data_shape1, aes(x = x)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    binwidth = 0.5,
+    fill = "lightgrey",
+    colour = "white"
+  ) +
+
+  geom_line(
+    data = density_data_shape_1,
+    aes(x = x, y = density),
+    inherit.aes = FALSE,
+    colour = "red",
+    linewidth = 1
+  ) +
+  facet_grid(sample_size~shape+scale,
+             labeller=label_both,
+             scales="free")+
+  coord_cartesian(xlim = c(0, 5), ylim = c(0, 1.5)) +
+  labs(
+    title = "Log-logistic distribution comparison",
+    x = "X",
+    y = "Density"
+  ) +
+  theme( 
+    plot.title = element_text(hjust = 0.5)
+    ) +
+ theme_minimal()
+```
+  
+  When comparing the empirical density of the generated samples with the theoretical density, the alignment between the two generally improves as the sample size increases, across the different scale parameter configurations. This indicates that the generated samples increasingly reflect the underlying theoretical distribution as more observations are collected.  
+  
+  In terms of the shape parameter, Figure \@ref(fig:density-comparison-shape5) shows a more concentrated, peaked density, whereas Figure \@ref(fig:density-shape1) exhibits a flatter and more dispersed density. This difference is attributable to the shape parameter: a smaller shape parameter of 1.11 produces a heavier right tail, resulting in a greater probability of observing extremely large values. In contrast, a shape parameter of 5 produces a lighter right tail and a more concentrated distribution.
+
+## Kolmogorov-Smirnov Goodness-of-Fit Test.  
+```{r ks-test,echo=FALSE}
+# Store KS test results
+#plot only shape=5 
+plot_data <- samples[
+  (samples$replication == 1),
+]
+test_output <- data.frame(
+  sample_size = numeric(),
+  shape = numeric(),
+  scale = numeric(),
+  D = numeric(),
+  p_value = numeric()
+)
+
+# Loop through each parameter combination
+for (i in 1:nrow(parameter_grid)) {
+
+  shape_param <- parameter_grid$shape[i]
+  scale_param <- parameter_grid$scale[i]
+
+  # Loop through sample sizes
+  for (n in sample_size) {
+
+    # Extract pseudo random data for the current combination
+    data_test <- plot_data[
+      plot_data$sample_size == n &
+      plot_data$shape == shape_param &
+      plot_data$scale == scale_param,
+    ]$x
+
+    # Kolmogorov-Smirnov test
+    output <- dgof::ks.test(
+      data_test,
+      "pllogis",
+      shape = shape_param,
+      scale = scale_param
+    )
+
+    # Store results
+    test_output <- rbind(
+      test_output,
+      data.frame(
+        sample_size = n,
+        shape = round(shape_param,2),
+        scale = round(scale_param,2),
+        D = round(unname(output$statistic),2),
+        p_value = round(output$p.value,2)
+      )
+    )
+  }
+}
+
+```
+
+
+```{r ks-output,echo=FALSE}
+knitr::kable(
+  ((test_output %>% 
+      filter(shape==5.00))),
+  col.names = c("Sample Size","Shape","Scale", "D Statistic", "P-value"),
+  digits = 4,
+  caption = "Kolmogorov-Smirnov Goodness-of-Fit Test Results"
+)
+```
+  
+  The Kolmogorov–Smirnov (KS) goodness-of-fit test was conducted to evaluate whether the generated random variables follow the theoretical Fisk distribution. As can be seen from \@(tab:ks-output)At a 5% significance level, most parameter configurations produced p-values greater than 0.05, indicating insufficient evidence to reject the null hypothesis that the generated samples follow the specified theoretical distribution. Furthermore, the KS statistics decrease as the sample size increases, suggesting that the empirical cumulative distribution function becomes closer to the theoretical cumulative distribution function. One exception occurs for the scale parameter of 7.39 with a sample size of 500, where the p-value is approximately 0.05. Overall, the results provide evidence supporting the performance of the random variable generation procedure.  
+
+## Comparison of estimates from MLE method and PWM method.  
+
+
+```{r mle-cal,echo=FALSE}
+#####################################################
+# Optimization for a and b. 
+#####################################################
+mle_fn<-function(par,data) {
+  a <-par[1] # a:shape parameter
+  b <-par[2] # b:scale parameter
+  n<-length(data) #Number of observation
+  y_sample <- data
+  
+  # Ensure parameters and observations are valid
+  if (a <= 0 || b <= 0) {
+    return(Inf)
+  }
+  if (any(!is.finite(data)) || any(data <= 0)) {
+    stop("Data must contain positive, finite observations.")
+  }
+  # Likelihood function of y samples
+  
+  loglik <- n * log(a) +
+    (a - 1) * sum(log(data)) -
+    n * a * log(b) -
+    2 * sum(log1p((data / b)^a))
+  return(-loglik) # maximise likelihood when optim by default looking for minimum
+    }
+#####################################################
+# Optimization
+#####################################################
+
+# Initial parameter values
+mle_output <- data.frame()
+for (i in 1:nrow(parameter_grid)) {
+  # Parameter values for current configuration
+  shape_param <- parameter_grid$shape[i]
+  scale_param <- parameter_grid$scale[i]
+  for (n in sample_size) {
+
+  # Extract data for the current sample size
+  optim_data <- samples[
+      samples$replication == 1 &
+      samples$sample_size == n &
+      samples$shape == shape_param &
+      samples$scale == scale_param,
+    ]
+
+
+  # Initial parameter values
+  initial_par <- c(
+    a = 1,
+    b = median(optim_data$x)
+  )
+
+  # Optimisation
+  fit <- optim(
+    par = initial_par,
+    fn = mle_fn,
+    data = optim_data$x,
+    method = "L-BFGS-B",
+    lower = c(1e-8, 1e-8)
+  )
+
+  # Store results
+  mle_output <- rbind(
+    mle_output,
+    data.frame(
+      sample_size = n,
+      shape = round(shape_param,2),
+      scale = round(scale_param,2),
+      shape_mle = fit$par["a"],
+      scale_mle = fit$par["b"],
+      mle =fit$value
+    )
+  )
+  }
+}
+```
+
+
+```{r mle-bt,echo=FALSE}
+replica <- 1000
+
+bootstrap_output <- data.frame()
+for (p in 1:nrow(parameter_grid)) {
+  # Parameter values for current configuration
+  shape_param <- parameter_grid$shape[p]
+  scale_param <- parameter_grid$scale[p]
+for (n in sample_size) {
+
+  # Extract original sample for current sample size
+  boot_data <- samples[
+    samples$replication == 1 &
+    samples$sample_size == n &
+    samples$shape == shape_param &
+    samples$scale == scale_param,
+  ]$x
+
+  # Initial parameter values
+  initial_par <- c(
+    a = 1,
+    b = median(boot_data)
+  )
+
+  # Bootstrap storage
+  shape_bt <- rep(NA, replica)
+  scale_bt <- rep(NA, replica)
+
+  for (i in 1:replica) {
+
+    # Bootstrap sample
+    bootstrap_sample <- sample(
+      boot_data,
+      size = length(boot_data),
+      replace = TRUE
+    )
+
+    # Optimisation
+    fit <- optim(
+      par = initial_par,
+      fn = mle_fn,
+      data = bootstrap_sample,
+      method = "L-BFGS-B",
+      lower = c(1e-8, 1e-8)
+    )
+
+    # Store estimates
+    if (fit$convergence == 0) {
+      shape_bt[i] <- fit$par[1]
+      scale_bt[i] <- fit$par[2]
+    }
+  }
+
+  # Append bootstrap results
+  bootstrap_output <- rbind(
+    bootstrap_output,
+    data.frame(
+      sample_size = n,
+      replication = 1:replica,
+      shape_setup=shape_param,
+      scale_setup=scale_param,
+      shape_bootstrap = shape_bt,
+      scale_bootstrap = scale_bt
+
+    )
+  )
+}
+}
+```
+
+```{r mle-bt-summary,echo=FALSE}
+bootstrap_summary <- bootstrap_output %>%
+  group_by(sample_size,
+           shape_setup=round(shape_setup,2),
+           scale_setup=round(scale_setup,2)) %>%
+  summarise(
+    bootstrap_shape_mean = mean(shape_bootstrap, na.rm = TRUE),
+    bootstrap_scale_mean = mean(scale_bootstrap, na.rm = TRUE),
+    bootstrap_shape_sd = sd(shape_bootstrap, na.rm = TRUE),
+    bootstrap_scale_sd = sd(scale_bootstrap, na.rm = TRUE),
+    shape_lquantile=quantile(shape_bootstrap,probs = 0.025,type=8,na.rm =TRUE),
+    shape_uquantile=quantile(shape_bootstrap,probs = 0.975,type=8,na.rm =TRUE),
+    scale_lquantile=quantile(scale_bootstrap,probs = 0.025,type=8,na.rm =TRUE),
+    scale_uquantile=quantile(scale_bootstrap,probs = 0.975,type=8,na.rm =TRUE),
+    .groups = "drop"
+  )
+
+mle_bs_table<-bootstrap_summary  %>% 
+                        left_join(mle_output %>% 
+                        select(sample_size,shape,scale,shape_mle,scale_mle),
+                      by=c("sample_size","shape_setup"="shape","scale_setup"="scale")
+                      ) %>%
+            mutate(shape_bias=bootstrap_shape_mean-shape_mle,
+                   scale_bias=bootstrap_scale_mean-scale_mle,
+                   shape_upper_ci=2*shape_mle-shape_lquantile,
+                   shape_lower_ci=2*shape_mle-shape_uquantile,
+                   scale_upper_ci=2*scale_mle-scale_lquantile,
+                   scale_lower_ci=2*scale_mle-scale_uquantile)
+```
+
+```{r pwm-cal,echo=FALSE}
+# Estimate scale and shape via PWM
+pwm_output<-data.frame()
+for (p in 1:nrow(parameter_grid)) {
+  # Parameter values for current configuration
+  shape_param <- parameter_grid$shape[p]
+  scale_param <- parameter_grid$scale[p]
+  for (n in sample_size) {
+  pwm_data <- samples[
+    samples$replication == 1 &
+    samples$sample_size == n &
+    samples$shape == shape_param &
+    samples$scale == scale_param,
+  ]$x
+  #sort pwm data 
+  pwm_data_sort<-sort(pwm_data)
+  w0<-mean(pwm_data_sort)
+  w1 <- mean(
+    pwm_data_sort * (0:(length(pwm_data)-1) /
+    (length(pwm_data)-1))
+  )
+  shape_pwm<-w0/(2*w1-w0)
+  scale_pwm<-((w0)^2 *sin(pi/shape_pwm))/(pi*(2*w1-w0))
+    # Store results
+  pwm_output <- rbind(
+    pwm_output,
+    data.frame(
+      sample_size = n,
+      shape=round(shape_param,2),
+      scale=round(scale_param,2),
+      shape_pwm = shape_pwm,
+      scale_pwm = scale_pwm
+      )
+    )
+  }
+}
+```
+
+
+```{r pwm-bt, echo=FALSE}
+#Bootstrap for PWM bias.
+
+replica <- 1000
+
+bootstrap_output_pwm <- data.frame()
+for (p in 1:nrow(parameter_grid)) {
+  # Parameter values for current configuration
+  shape_param <- parameter_grid$shape[p]
+  scale_param <- parameter_grid$scale[p]
+  for (n in sample_size) {
+
+  # Extract original sample for current sample size
+  boot_data <- samples[
+    samples$replication == 1 &
+    samples$sample_size == n &
+    samples$shape == shape_param &
+    samples$scale == scale_param,
+  ]$x
+  
+  # Bootstrap storage
+  shape_bt <- rep(NA, replica)
+  scale_bt <- rep(NA, replica)
+
+  for (i in 1:replica) {
+
+    # Bootstrap sample
+    bootstrap_sample <- sample(
+      boot_data,
+      size = length(boot_data),
+      replace = TRUE
+    )
+
+    # Sort pwm data 
+  pwm_data_sort_bt<-sort(bootstrap_sample)
+  w0_bt<-mean(pwm_data_sort_bt)
+  w1_bt <- mean(
+    pwm_data_sort_bt * (0:(length(pwm_data_sort_bt)-1) /
+    (length(pwm_data_sort_bt)-1))
+  )
+  shape_pwm<-w0_bt/(2*w1_bt-w0_bt)
+  scale_pwm<-((w0_bt)^2 *sin(pi/shape_pwm))/(pi*(2*w1_bt-w0_bt))
+
+      shape_bt[i] <- shape_pwm
+      scale_bt[i] <- scale_pwm
+  }
+  # Append bootstrap results
+  bootstrap_output_pwm <- rbind(
+    bootstrap_output_pwm,
+    data.frame(
+      sample_size = n,
+      replication = 1:replica,
+      shape_setup=shape_param,
+      scale_setup=scale_param,
+      shape_pwm_bt = shape_bt,
+      scale_pwm_bt = scale_bt
+    )
+  )
+  }
+}
+```
+
+```{r pwm-bt-summary,echo=FALSE}
+bootstrap_summary_pwm <- bootstrap_output_pwm %>%
+  group_by(sample_size,
+           shape_setup=round(shape_setup,2),
+           scale_setup=round(scale_setup,2)) %>%
+  summarise(
+    bootstrap_shape_mean_pwm = mean(shape_pwm_bt, na.rm = TRUE),
+    bootstrap_scale_mean_pwm = mean(scale_pwm_bt, na.rm = TRUE),
+    bootstrap_shape_sd_pwm = sd(shape_pwm_bt, na.rm = TRUE),
+    bootstrap_scale_sd_pwm = sd(scale_pwm_bt, na.rm = TRUE),
+    shape_lquantile=quantile(shape_pwm_bt,probs = 0.025,type=8,na.rm =TRUE),
+    shape_uquantile=quantile(shape_pwm_bt,probs = 0.975,type=8,na.rm =TRUE),
+    scale_lquantile=quantile(scale_pwm_bt,probs = 0.025,type=8,na.rm =TRUE),
+    scale_uquantile=quantile(scale_pwm_bt,probs = 0.975,type=8,na.rm =TRUE),
+    .groups = "drop"
+  )
+
+pwm_bs_table<-  (bootstrap_summary_pwm 
+                  ) %>% 
+            left_join(pwm_output %>% 
+                      select(sample_size,shape,scale,shape_pwm,scale_pwm),
+                      by=c("sample_size","shape_setup"="shape","scale_setup"="scale")
+                      ) %>%
+            mutate(shape_bias=bootstrap_shape_mean_pwm-shape_pwm,
+                   scale_bias=bootstrap_scale_mean_pwm-scale_pwm,
+                   shape_upper_ci=2*shape_pwm-shape_lquantile,
+                   shape_lower_ci=2*shape_pwm-shape_uquantile,
+                   scale_upper_ci=2*scale_pwm-scale_lquantile,
+                   scale_lower_ci=2*scale_pwm-scale_uquantile)
+```
+
+
+### Bias Evaluation.  
+
+
+```{r shape-bias-compare,echo=FALSE}
+shape_summary <- mle_bs_table %>%
+  transmute(
+    sample_size,
+    shape_setup,
+    scale_setup,
+    MLE = round(shape_mle, 4),
+    `MLE 95% CI` = sprintf("(%.4f, %.4f)",
+                          shape_lower_ci, shape_upper_ci)
+  ) %>%
+  left_join(
+    pwm_bs_table %>%
+      transmute(
+        sample_size,
+        shape_setup,
+        scale_setup,
+        PWM = round(shape_pwm, 4),
+        `PWM 95% CI` = sprintf("(%.4f, %.4f)",
+                              shape_lower_ci, shape_upper_ci)
+      ),
+    by = c("sample_size", "shape_setup", "scale_setup")
+  ) %>%
+  arrange(shape_setup,sample_size,  scale_setup)
+
+
+knitr::kable(
+  shape_summary,
+  caption = "MLE and PWM shape estimates and 95% confidence intervals",
+  col.names = c("Sample size","Shape","Scale","Shape MLE","Shape MLE 95%CI","Shape PWM","Shape PWM 95% CI"),
+  booktabs = TRUE,
+  align = "c"
+)
+``` 
+
+  As shown in Table. \@ref(tab:shape-bias-compare), both estimators generally produce estimates within their corresponding 95% bootstrap confidence intervals. Increasing the sample size improves estimation precision, as demonstrated by the narrower confidence intervals across the different parameter configurations. For a shape parameter of 5, both estimators produce estimates increasingly close to the true value across all three scale configurations. At a sample size of 5,000, both methods perform comparably, with all confidence intervals containing the true shape parameter. This suggests that both estimators provide reliable estimates when the underlying distribution has a larger shape parameter and the sample size is sufficiently large.
+  
+  However, for a shape parameter of 1.11, differences between the two estimators become more apparent. MLE generally produces estimates closer to the true value as the sample size increases, whereas PWM tends to overestimate the shape parameter in several configurations. For example, at a sample size of 5,000 and scale of 2.72. MLE estimates the shape as 1.1170, while PWM produces a higher estimate of 1.2756. The corresponding PWM confidence interval does not contain the true value of 1.11, suggesting potential estimation bias under this configuration.  
+
+```{r shape-bias-plot,echo=FALSE}
+# Combine MLE and PWM results
+bias_plot_clean_data <- bind_rows(
+  mle_bs_table %>% mutate(estimator = "MLE"),
+  pwm_bs_table %>% mutate(estimator = "PWM")
+)
+
+# Plot shape bias
+ggplot(
+  bias_plot_clean_data,
+  aes(
+    x = sample_size,
+    y = shape_bias,
+    colour = estimator,
+    group = estimator
+  )
+) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_line() +
+  geom_point(size = 2) +
+  facet_grid(shape_setup ~ scale_setup,
+             labeller = label_both) +
+  labs(
+    title = "Shape Estimates Bias Across Difference Scales",
+    x = "Sample Size",
+    y = "Shape Bias",
+    colour = "Estimator"
+  ) +
+theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust=1))
+```
+  
+  The bootstrap bias results in Fig. \@ref(fig:shape-bias-plot) show a similar pattern, with bootstrap bias generally decreasing as the sample size increases, although its magnitude varies across parameter configurations. For a shape parameter of 5, the differences in bootstrap bias between MLE and PWM are more noticeable at a sample size of 100 but become smaller as the sample size increases, with both estimators demonstrating comparable performance at 5,000 observations. In contrast, for shape parameter of 1.11, the differences remain more noticeable, particularly for the scale configuration of 7.39, where PWM exhibits substantially higher positive bootstrap bias at smaller sample sizes. However, this does not necessarily indicate that a larger scale parameter inherently leads to greater shape estimation bias. Since the bootstrap procedure uses the first simulated replication as the original sample, the observed bias is conditional on that particular sample and may reflect finite-sample variation.  
+  
+
+```{r scale-bias-compare,echo=FALSE}
+scale_summary <- mle_bs_table %>%
+  transmute(
+    sample_size,
+    shape_setup,
+    scale_setup,
+    MLE = round(scale_mle, 4),
+    `MLE 95% CI` = sprintf("(%.4f, %.4f)",
+                          scale_lower_ci, scale_upper_ci)
+  ) %>%
+  left_join(
+    pwm_bs_table %>%
+      transmute(
+        sample_size,
+        shape_setup,
+        scale_setup,
+        PWM = round(scale_pwm, 4),
+        `PWM 95% CI` = sprintf("(%.4f, %.4f)",
+                              scale_lower_ci, scale_upper_ci)
+      ),
+    by = c("sample_size", "shape_setup", "scale_setup")
+  ) %>%
+  arrange(shape_setup,scale_setup,sample_size )
+
+
+knitr::kable(
+  scale_summary,
+  caption = "MLE and PWM scale estimates and 95% confidence intervals",
+  col.names = c("Sample size","Shape","Scale","Scale MLE","Scale MLE 95%CI","Scale PWM","Scale PWM 95% CI"),
+  booktabs = TRUE,
+  align = "c"
+)
+```
+  
+  The scale estimates (See Table. \@ref(tab:scale-bias-compare) produced by both estimators generally accurate compared to the true scale parameters. For a shape parameter of 5, both estimators produce estimates close to the true scale values across all parameter configurations. As the sample size increases, the confidence intervals become narrower, indicating improved estimation precision. At a sample size of 5,000, both estimators perform comparably, with their estimates and confidence intervals closely aligned with the true scale values.  
+
+For a shape parameter of 1.11, greater variation in the scale estimates is observed, particularly at smaller sample sizes and larger scale configurations. This may be associated with the heavier right tail of the distribution, which increases the influence of extreme observations on parameter estimation. Nevertheless, as the sample size increases to 5,000, both estimators produce estimates close to the corresponding true scale values. Although PWM tends to produce slightly higher estimates than MLE in some configurations, the differences are relatively small, and both estimators demonstrate reasonable performance under uncontaminated conditions.  
+
+```{r scale-bias,echo=FALSE}
+
+# Plot shape bias
+ggplot(
+  bias_plot_clean_data,
+  aes(
+    x = sample_size,
+    y = scale_bias,
+    colour = estimator,
+    group = estimator
+  )
+) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_line() +
+  geom_point(size = 2) +
+  facet_grid(shape_setup ~ scale_setup,
+             labeller = label_both) +
+  labs(
+    title = "Scale Parameter Bias Across Difference Scale",
+    x = "Sample Size",
+    y = "Scale Bias",
+    colour = "Estimator"
+  ) +
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust=1))
+```
+  
+  Figure \@ref(fig:scale-bias) shows a pattern consistent with the scale estimation results. For a shape parameter of 5, the bootstrap biases are generally close to zero for both MLE and PWM, indicating that both estimators exhibit relatively little bootstrap bias under these configurations. In comparison, for a shape parameter of 1.11, a greater difference in bootstrap bias is observed between the two estimators, with PWM generally exhibiting larger bias than MLE. Nevertheless, the bootstrap bias of both estimators tends to decrease as the sample size increases, suggesting improved estimation behaviour with larger samples.  
+  
+## Contamination analysis.
+
+```{r contam-simulation,echo=FALSE}
+
+####################################
+# Generate sample with 
+sample_size<-c(100,500,5000) # Sample size of 100,500 and 5000
+rep_contam<-50
+output_contam <- data.frame()
+samples_contam <- data.frame()
+
+
+# loop thourgh parameter
+for (p in 1:nrow(parameter_grid)) {
+  #Extract parameters
+  mu <- parameter_grid$mu[p]
+  s <- parameter_grid$s[p]
+  shape <- parameter_grid$shape[p]
+  scale <- parameter_grid$scale[p]
+  
+  for (n in sample_size) {
+    for (r in 1:rep_contam){
+      #number of contamination 10% of sample
+      n_contam<-n*0.1
+      x_samples_ll <- generate_log_logistic(mu,s,(n-n_contam))
+      x_samples_uni <- runif(n_contam, 5, 15)
+      x_samples<-c(x_samples_ll,x_samples_uni)
+      #Store sample median
+      output_contam<-rbind(output_contam,
+                    data.frame(mu=mu,
+                               s=s,
+                               shape=shape,
+                               scale=scale,
+                               sample_size=n,
+                               replication=r, 
+                               sample_median=stats::quantile(x_samples,
+                                                      probs =0.5,
+                                                      type = 8)
+                               )
+                    )
+      #Store generated observations
+          samples_contam <- rbind(
+            samples_contam,
+            data.frame(
+              mu = mu,
+              s = s,
+              shape = shape,
+              scale = scale,
+              sample_size = n,
+              replication = r,
+              x = x_samples
+            )
+          )
+      }
+  }
+}
+
+```
+  
+### Median, Standard Deviation, Skewness, and Kurtosis.  
+
+```{r stat-desc-contam,echo=FALSE}
+sample_moments_contam <- samples_contam %>%
+  group_by(sample_size, shape, scale) %>%
+  summarise(
+    sample_median = quantile(x,probs = 0.5,type=8,na.rm =TRUE),
+    sample_sd = sd(x),
+    sample_skewness = moments::skewness(x),
+    sample_kurtosis = moments::kurtosis(x),
+    .groups = "drop"
+  )
+
+moment_summary_contam <- sample_moments_contam %>%
+  group_by(sample_size, 
+           shape=round(shape,2), 
+           scale=round(scale),2) %>%
+  summarise(
+    mean_of_medians = round(mean(sample_median),4),
+
+    mean_of_sds = round(mean(sample_sd),4),
+
+    mean_skewness = round(mean(sample_skewness),4),
+    mean_kurtosis = round(mean(sample_kurtosis),4),
+    .groups = "drop"
+  )
+```
+
+```{r tab-contam-summary,echo=FALSE}
+knitr::kable(
+  moment_summary_contam%>%
+    filter(shape == 5) %>%
+    select(sample_size,shape,scale,mean_of_medians,mean_of_sds,mean_skewness,mean_kurtosis),
+  col.names = c("Sample Size","Shape","Scale", "Avg. Median","Avg. Standard deviation" ,"Avg. Skewness","Avg. Kurtosis"),
+  caption = "Descriptive Statistics for Fisk Distribution with Contamination (Shape = 5)"
+)
+```
+```{r,echo=FALSE}
+knitr::kable(
+  moment_summary_contam%>%
+    filter(shape == 1.11) %>%
+    select(sample_size,shape,scale,mean_of_medians,mean_of_sds,mean_skewness,mean_kurtosis),
+  col.names = c("Sample Size","Shape Setup","Scale Setup","Avg. Median","Avg. Standard deviation" ,"Avg. Sknewess)","Avg. Kurtosis"),
+  caption = "Descriptive Statistics for Fisk Distribution with Contamination (Shape = 1.11)"
+)
+```
+
+  
+### Bias evaluation.  
+
+```{r,echo=FALSE}
+# Initial parameter values
+mle_output_contam <- data.frame()
+for (i in 1:nrow(parameter_grid)) {
+  # Parameter values for current configuration
+  shape_param <- parameter_grid$shape[i]
+  scale_param <- parameter_grid$scale[i]
+  for (n in sample_size) {
+
+  # Extract data for the current sample size
+  optim_data <- samples_contam[
+      samples_contam$replication == 1 &
+      samples_contam$sample_size == n &
+      samples_contam$shape == shape_param &
+      samples_contam$scale == scale_param,
+    ]
+
+
+  # Initial parameter values
+  initial_par <- c(
+    a = 1,
+    b = median(optim_data$x)
+  )
+
+  # Optimisation
+  fit <- optim(
+    par = initial_par,
+    fn = mle_fn,
+    data = optim_data$x,
+    method = "L-BFGS-B",
+    lower = c(1e-8, 1e-8)
+  )
+
+  # Store results
+  mle_output_contam <- rbind(
+    mle_output_contam,
+    data.frame(
+      sample_size = n,
+      shape = round(shape_param,2),
+      scale = round(scale_param,2),
+      shape_mle = fit$par["a"],
+      scale_mle = fit$par["b"],
+      mle =fit$value
+    )
+  )
+  }
+}
+
+####################################################
+# Bootstrap to find bias for contamination sample
+####################################################
+bootstrap_output_contam <- data.frame()
+for (p in 1:nrow(parameter_grid)) {
+  # Parameter values for current configuration
+  shape_param <- parameter_grid$shape[p]
+  scale_param <- parameter_grid$scale[p]
+for (n in sample_size) {
+
+  # Extract original sample for current sample size
+  boot_data <- samples_contam[
+    samples_contam$replication == 1 &
+    samples_contam$sample_size == n &
+    samples_contam$shape == shape_param &
+    samples_contam$scale == scale_param,
+  ]$x
+
+  # Initial parameter values
+  initial_par <- c(
+    a = 1,
+    b = median(boot_data)
+  )
+
+  # Bootstrap storage
+  shape_bt <- rep(NA, replica)
+  scale_bt <- rep(NA, replica)
+
+  for (i in 1:replica) {
+
+    # Bootstrap sample
+    bootstrap_sample <- sample(
+      boot_data,
+      size = length(boot_data),
+      replace = TRUE
+    )
+
+    # Optimisation
+    fit <- optim(
+      par = initial_par,
+      fn = mle_fn,
+      data = bootstrap_sample,
+      method = "L-BFGS-B",
+      lower = c(1e-8, 1e-8)
+    )
+
+    # Store estimates
+    if (fit$convergence == 0) {
+      shape_bt[i] <- fit$par[1]
+      scale_bt[i] <- fit$par[2]
+    }
+  }
+
+  # Append bootstrap results
+  bootstrap_output_contam <- rbind(
+    bootstrap_output_contam,
+    data.frame(
+      sample_size = n,
+      replication = 1:replica,
+      shape_setup=shape_param,
+      scale_setup=scale_param,
+      shape_bootstrap = shape_bt,
+      scale_bootstrap = scale_bt
+
+    )
+  )
+}
+}
+```
+
+```{r mle-bt-contam-summary,echo=FALSE}
+bootstrap_summary_contam <- bootstrap_output_contam %>%
+  group_by(sample_size,
+           shape_setup=round(shape_setup,2),
+           scale_setup=round(scale_setup,2)) %>%
+  summarise(
+    bootstrap_shape_mean = mean(shape_bootstrap, na.rm = TRUE),
+    bootstrap_scale_mean = mean(scale_bootstrap, na.rm = TRUE),
+    bootstrap_shape_sd = sd(shape_bootstrap, na.rm = TRUE),
+    bootstrap_scale_sd = sd(scale_bootstrap, na.rm = TRUE),
+    shape_lquantile=quantile(shape_bootstrap,probs = 0.025,type=8,na.rm =TRUE),
+    shape_uquantile=quantile(shape_bootstrap,probs = 0.975,type=8,na.rm =TRUE),
+    scale_lquantile=quantile(scale_bootstrap,probs = 0.025,type=8,na.rm =TRUE),
+    scale_uquantile=quantile(scale_bootstrap,probs = 0.975,type=8,na.rm =TRUE),
+    .groups = "drop"
+  )
+
+mle_bs_table_contam<-bootstrap_summary_contam  %>% 
+                        left_join(mle_output_contam %>% 
+                        select(sample_size,shape,scale,shape_mle,scale_mle),
+                      by=c("sample_size","shape_setup"="shape","scale_setup"="scale")
+                      ) %>%
+            mutate(shape_bias=bootstrap_shape_mean-shape_mle,
+                   scale_bias=bootstrap_scale_mean-scale_mle,
+                   shape_upper_ci=2*shape_mle-shape_lquantile,
+                   shape_lower_ci=2*shape_mle-shape_uquantile,
+                   scale_upper_ci=2*scale_mle-scale_lquantile,
+                   scale_lower_ci=2*scale_mle-scale_uquantile)
+
+```
+
+```{r pwm-bt-contam,echo=FALSE}
+# Estimate scale and shape via PWM
+pwm_output_contam<-data.frame()
+for (p in 1:nrow(parameter_grid)) {
+  # Parameter values for current configuration
+  shape_param <- parameter_grid$shape[p]
+  scale_param <- parameter_grid$scale[p]
+  for (n in sample_size) {
+  pwm_data <- samples_contam[
+    samples_contam$replication == 1 &
+    samples_contam$sample_size == n &
+    samples_contam$shape == shape_param &
+    samples_contam$scale == scale_param,
+  ]$x
+  #sort pwm data 
+  pwm_data_sort<-sort(pwm_data)
+  w0<-mean(pwm_data_sort)
+  w1 <- mean(
+    pwm_data_sort * (0:(length(pwm_data)-1) /
+    (length(pwm_data)-1))
+  )
+  shape_pwm<-w0/(2*w1-w0)
+  scale_pwm<-((w0)^2 *sin(pi/shape_pwm))/(pi*(2*w1-w0))
+    # Store results
+  pwm_output_contam <- rbind(
+    pwm_output_contam,
+    data.frame(
+      sample_size = n,
+      shape=round(shape_param,2),
+      scale=round(scale_param,2),
+      shape_pwm = shape_pwm,
+      scale_pwm = scale_pwm
+      )
+    )
+  }
+}
+```
+
+
+```{r , echo=FALSE}
+#Bootstrap for PWM bias.
+bootstrap_output_pwm_contam <- data.frame()
+for (p in 1:nrow(parameter_grid)) {
+  # Parameter values for current configuration
+  shape_param <- parameter_grid$shape[p]
+  scale_param <- parameter_grid$scale[p]
+  for (n in sample_size) {
+
+  # Extract original sample for current sample size
+  boot_data <- samples_contam[
+    samples_contam$replication == 1 &
+    samples_contam$sample_size == n &
+    samples_contam$shape == shape_param &
+    samples_contam$scale == scale_param,
+  ]$x
+  
+  # Bootstrap storage
+  shape_bt <- rep(NA, replica)
+  scale_bt <- rep(NA, replica)
+
+  for (i in 1:replica) {
+
+    # Bootstrap sample
+    bootstrap_sample <- sample(
+      boot_data,
+      size = length(boot_data),
+      replace = TRUE
+    )
+
+    # Sort pwm data 
+  pwm_data_sort_bt<-sort(bootstrap_sample)
+  w0_bt<-mean(pwm_data_sort_bt)
+  w1_bt <- mean(
+    pwm_data_sort_bt * (0:(length(pwm_data_sort_bt)-1) /
+    (length(pwm_data_sort_bt)-1))
+  )
+  shape_pwm<-w0_bt/(2*w1_bt-w0_bt)
+  scale_pwm<-((w0_bt)^2 *sin(pi/shape_pwm))/(pi*(2*w1_bt-w0_bt))
+
+      shape_bt[i] <- shape_pwm
+      scale_bt[i] <- scale_pwm
+  }
+  # Append bootstrap results
+  bootstrap_output_pwm_contam <- rbind(
+    bootstrap_output_pwm_contam,
+    data.frame(
+      sample_size = n,
+      replication = 1:replica,
+      shape_setup=shape_param,
+      scale_setup=scale_param,
+      shape_pwm_bt = shape_bt,
+      scale_pwm_bt = scale_bt
+    )
+  )
+  }
+}
+```
+
+
+```{r pwm-bt-contam-summary,echo=FALSE}
+pwm_bootstrap_summary_contam <- bootstrap_output_pwm_contam %>%
+  group_by(sample_size,
+           shape_setup=round(shape_setup,2),
+           scale_setup=round(scale_setup,2)) %>%
+  summarise(
+    bootstrap_shape_mean = mean(shape_pwm_bt, na.rm = TRUE),
+    bootstrap_scale_mean = mean(scale_pwm_bt, na.rm = TRUE),
+    bootstrap_shape_sd = sd(shape_pwm_bt, na.rm = TRUE),
+    bootstrap_scale_sd = sd(scale_pwm_bt, na.rm = TRUE),
+    shape_lquantile=quantile(shape_pwm_bt,probs = 0.025,type=8,na.rm =TRUE),
+    shape_uquantile=quantile(shape_pwm_bt,probs = 0.975,type=8,na.rm =TRUE),
+    scale_lquantile=quantile(scale_pwm_bt,probs = 0.025,type=8,na.rm =TRUE),
+    scale_uquantile=quantile(scale_pwm_bt,probs = 0.975,type=8,na.rm =TRUE),
+    .groups = "drop"
+  )
+
+pwm_bs_table_contam<-pwm_bootstrap_summary_contam  %>% 
+                        left_join(pwm_output_contam %>% 
+                        select(sample_size,shape,scale,shape_pwm,scale_pwm),
+                      by=c("sample_size","shape_setup"="shape","scale_setup"="scale")
+                      ) %>%
+            mutate(shape_bias=bootstrap_shape_mean-shape_pwm,
+                   scale_bias=bootstrap_scale_mean-scale_pwm,
+                   shape_upper_ci=2*shape_pwm-shape_lquantile,
+                   shape_lower_ci=2*shape_pwm-shape_uquantile,
+                   scale_upper_ci=2*scale_pwm-scale_lquantile,
+                   scale_lower_ci=2*scale_pwm-scale_uquantile)
+
+```
+
+```{r shape-contam-stat,echo=FALSE}
+shape_summary <- mle_bs_table_contam %>%
+  transmute(
+    sample_size,
+    shape_setup,
+    scale_setup,
+    MLE_shape = round(shape_mle, 4),
+    `MLE 95% CI` = sprintf("(%.4f, %.4f)",
+                          shape_lower_ci, shape_upper_ci)
+  ) %>%
+  left_join(
+    pwm_bs_table_contam %>%
+      transmute(
+        sample_size,
+        shape_setup,
+        scale_setup,
+        PWM_shape = round(shape_pwm, 4),
+        `PWM 95% CI` = sprintf("(%.4f, %.4f)",
+                              shape_lower_ci, shape_upper_ci)
+      ),
+    by = c("sample_size", "shape_setup", "scale_setup")
+  ) %>%
+  arrange(shape_setup, sample_size, scale_setup)
+
+knitr::kable(
+  shape_summary,
+  caption = "MLE and PWM shape estimates and 95% confidence intervals under contamination",
+  col.names = c(
+    "Sample size", "Shape", "Scale",
+    "Shape MLE", "Shape MLE 95% CI",
+    "Shape PWM", "Shape PWM 95% CI"
+  ),
+  booktabs = TRUE,
+  align = "c"
+)
+```
+
+  
+  In terms of shape estimates, the results in Table. \@(ref:shape-contam-stat) show that contamination affects the performance of both MLE and PWM, although the magnitude of the effect varies across parameter configurations. Regarding shape estimates, for a shape parameter of 5, both estimators produce substantially lower shape estimates than the true value of 5 when the scale parameter is 1.00 and 2.72. This pattern remains even as the sample size increases. For example, at \(n=5,000\), the MLE estimates are 2.7974 and 3.7057 for scales of 1.00 and 2.72, respectively, while PWM produces estimates of 1.9495 and 3.2584. In contrast, when the scale parameter is 7.39, both estimators produce estimates much closer to the true shape parameter, with their confidence intervals containing 5 at sample sizes of 500 and 5,000. This suggests that the impact of contamination on shape estimation varies considerably depending on the underlying parameter configuration.  
+  
+  For shape paramter of 1.11, the effect of contamination is apparent for at scale value 1. The MLE 95% confidence interval does not include the true paramter, suggesting that the estimators underestimate the paramter. On the contrary, the PWM estimates tend to overestimate the shape parameter at scale value 1 and 2.72, where the true estimates lie under the confidence interval.  
+
+
+```{r scale-contam-stat,echo=FALSE}
+scale_summary <- mle_bs_table_contam %>%
+  transmute(
+    sample_size,
+    shape_setup,
+    scale_setup,
+    MLE_scale = round(scale_mle, 4),
+    `MLE 95% CI` = sprintf("(%.4f, %.4f)",
+                          scale_lower_ci, scale_upper_ci)
+  ) %>%
+  left_join(
+    pwm_bs_table_contam %>%
+      transmute(
+        sample_size,
+        shape_setup,
+        scale_setup,
+        PWM_scale = round(scale_pwm, 4),
+        `PWM 95% CI` = sprintf("(%.4f, %.4f)",
+                              scale_lower_ci, scale_upper_ci)
+      ),
+    by = c("sample_size", "shape_setup", "scale_setup")
+  ) %>%
+  arrange(scale_setup, sample_size, shape_setup)
+
+knitr::kable(
+  scale_summary,
+  caption = "MLE and PWM scale estimates and 95% confidence intervals under contamination",
+  col.names = c(
+    "Sample size", "Shape", "Scale",
+    "Scale MLE", "Scale MLE 95% CI",
+    "Scale PWM", "Scale PWM 95% CI"
+  ),
+  booktabs = TRUE,
+  align = "c"
+)
+```
+
+  
+  In terms of scale estimates (See Table. \@(tab:scale-contam-stat), particularly for a shape parameter of 5, both estimators generally produce estimates slightly higher than the true scale values of 1.00, 2.72 and 7.39. For example, at a sample size of 5,000, MLE estimates the scale as 1.0956, 2.9347 and 7.5696, respectively. PWM produces similar results, although its estimates are generally slightly higher for the first two scale configurations. This suggests that both estimators experience some upward estimation bias under contamination, even as the sample size increases.  
+  
+  For a shape parameter of 1.11, the impact of contamination appears more substantial, particularly for scale values of 1.00 and 2.72. At a sample size of 5,000, MLE estimates the scale as 1.3128 and 3.2853, while PWM produces higher estimates of 1.5040 and 3.4798, respectively. This indicates that PWM is more sensitive to contamination under these configurations. The bootstrap confidence intervals also tend to be wider than those obtained from uncontaminated data, suggesting greater variability in the estimates due to the additional observations generated from \(U(5,15)\).  
+  
+  In both cases, the PWM estimates tend to be more sentive to the introduction of contamination. This can be explained by the weighting mechanism used in the Probability-Weighted Moments method. PWMs incorporate the cumulative distribution function into their calculations, assigning greater weight to observations in the upper tail for higher-order moments. Since 10% of the contaminated observations are generated from \(U(5,15)\), these additional observations can have a bigger influence on the calculated PWM estimates, compared to MLE counterpart, particularly when they are considerably larger than most observations from the original Fisk distribution.  
+  
+  This effect is particularly apparent for a shape parameter of 1.11, where the log-logistic distribution exhibits a heavier right tail and greater dispersion compared with a shape parameter of 5. Consequently, the distribution already has a higher likelihood of generating large observations. The additional observations introduced from \(U(5,15)\) can further influence the upper-tail weighted moments used by PWM, resulting in greater upward deviations in the estimated scale parameter.
+
+  Regarding estimate precision, increasing the sample size does not necessarily ensure that the confidence intervals contain the true scale parameter. For example, at \(n=500\), the confidence intervals for both estimators generally exclude the true scale values of 1.00 and 2.72, whereas those for scale = 7.39 contain the true value across both shape configurations. This suggests that although larger sample sizes improve estimation precision, contamination might introduce systematic deviations from the original Fisk parameters that are not eliminated simply by increasing the sample size.
+
+  The differences in estimation performance across scale configurations can be further explained by examining the density plots in Fig. \@ref(fig:density-comparison-shape5). Since contamination is introduced using a uniform distribution \(U(5,15)\), its impact depends on the extent to which the contamination range overlaps with the original Fisk distribution. For a scale parameter of 1.00, the majority of observations are concentrated below 2.5, making the additional observations from the uniform distribution substantially separated from the original data. A similar pattern is observed for scale = 2.72, although the original distribution is more dispersed. These additional observations introduce a heavier upper tail, which can substantially influence the estimated shape parameter. In contrast, for scale = 7.39, the original distribution has considerable overlap with the contamination range, making the additional observations less distinct from the original distribution. This may explain why both estimators produce shape estimates closer to the true value of 5 under this configuration.  
+  
+# Conclusion.  
+  
+  This experiment investigated the generation of pseudorandom variables from the Fisk (log-logistic) distribution and evaluated the performance of Maximum Likelihood Estimation (MLE) and Probability-Weighted Moments (PWM) in estimating its shape and scale parameters. The experiment also examined bootstrap bias and confidence intervals, as well as the robustness of both estimators under contaminated data.
+  
+  The results generally support the performance of the pseudo-random variable generation procedure. The sample medians approached the theoretical scale parameters as the sample size increased, while the empirical density estimates showed better alignment with the theoretical density functions for larger samples. Furthermore, the Kolmogorov–Smirnov goodness-of-fit tests generally provided insufficient evidence to reject the hypothesis that the generated samples followed the specified Fisk distributions. These findings suggest that the generator performed reasonably well across the investigated parameter configurations.  
+    
+  Under uncontaminated conditions, both MLE and PWM demonstrated reasonable performance in estimating the shape and scale parameters. For a shape parameter of 5, both estimators produced estimates close to the true parameter values, particularly at larger sample sizes. However, when the shape parameter was 1.11, greater variation in the estimates was observed, particularly for smaller sample sizes. This is consistent with the heavier right tail of the distribution, which increases the influence of extreme observations on parameter estimation. Nevertheless, both methods generally improved as the sample size increased. The bootstrap results also indicated that the bias of both estimators generally decreased with increasing sample size, although PWM exhibited larger bootstrap bias in several configurations, particularly for the shape parameter of 1.11.  
+
+  
+  The contamination analysis revealed that both estimators were sensitive to the introduction of contamination observations from \(U(5,15)\). The magnitude of this effect varied across parameter configurations. In particular, PWM tends to be more sensitive and overestimate the estimates when contamination presents. This may be associated with the influence of upper-range observations on the probability-weighted moments. 
+
+  
+  Overall, both MLE and PWM are suitable approaches for estimating the parameters of the Fisk distribution under uncontaminated conditions, although their relative performance varies with the underlying parameter configuration. MLE generally demonstrated greater robustness than PWM in several of the contaminated scenarios investigated. However, both estimators are affected by contamination. Understanding the heavy right tailed characteristic of the LLD plus the impact of choosing the contamination was crucial in explaining why PWM estimates are impacted more compared to outputs from MLE estimators. 
+
+  One limitation of this experiment is that bootstrap analysis was performed using only the first simulated replication for each parameter configuration and sample size. Consequently, the estimated bootstrap bias and confidence intervals are conditional on the selected original samples and may not fully represent the variability of the estimators across independent samples. Future work could address this limitation by evaluating estimator bias and variability across all Monte Carlo replications, investigating alternative contamination distributions and proportions, and comparing additional robust estimation methods.
