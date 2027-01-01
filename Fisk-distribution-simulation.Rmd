@@ -467,7 +467,7 @@ knitr::kable(
   moment_summary%>%
     filter(shape == 5) %>%
     select(sample_size,scale,mean_of_medians,mean_of_sds,mean_skewness,mean_kurtosis),
-  col.names = c("Sample Size","Scale","Avg. Median","Avg. Standard deviation" ,"Avg. Sknewess)","Avg. Kurtosis"),
+  col.names = c("Sample Size","Scale","Avg. Median","Avg. Standard deviation" ,"Avg. Skewness","Avg. Kurtosis"),
   caption = "Descriptive Statistics for Fisk Distribution (Shape = 5)",
   booktabs = TRUE,
   hold_position = TRUE
@@ -1107,7 +1107,7 @@ knitr::kable(
   
   However, for a shape parameter of 1.11, differences between the two estimators become more apparent. MLE generally produces estimates closer to the true value as the sample size increases, whereas PWM tends to overestimate the shape parameter in several configurations. For example, at a sample size of 5,000 and scale of 2.72. MLE estimates the shape as 1.1170, while PWM produces a higher estimate of 1.2756. The corresponding PWM confidence interval does not contain the true value of 1.11, suggesting potential estimation bias under this configuration.  
 
-```{r shape-bias-plot,echo=FALSE}
+```{r shape-bias-plot,echo=FALSE,fig.cap="Shape Bootstrap Bias Across Difference Scales"}
 # Combine MLE and PWM results
 bias_plot_clean_data <- bind_rows(
   mle_bs_table %>% mutate(estimator = "MLE"),
@@ -1138,7 +1138,7 @@ ggplot(
 theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust=1))
 ```
   
-  The bootstrap bias results in Fig. \@ref(fig:shape-bias-plot) show a similar pattern, with bootstrap bias generally decreasing as the sample size increases, although its magnitude varies across parameter configurations. For a shape parameter of 5, the differences in bootstrap bias between MLE and PWM are more noticeable at a sample size of 100 but become smaller as the sample size increases, with both estimators demonstrating comparable performance at 5,000 observations. In contrast, for shape parameter of 1.11, the differences remain more noticeable, particularly for the scale configuration of 7.39, where PWM exhibits substantially higher positive bootstrap bias at smaller sample sizes. However, this does not necessarily indicate that a larger scale parameter inherently leads to greater shape estimation bias. Since the bootstrap procedure uses the first simulated replication as the original sample, the observed bias is conditional on that particular sample and may reflect finite-sample variation.  
+  The bootstrap bias results in Figure \@ref(fig:shape-bias-plot) show a similar pattern, with bootstrap bias generally decreasing as the sample size increases, although its magnitude varies across parameter configurations. For a shape parameter of 5, the differences in bootstrap bias between MLE and PWM are more noticeable at a sample size of 100 but become smaller as the sample size increases, with both estimators demonstrating comparable performance at 5,000 observations. In contrast, for shape parameter of 1.11, the differences remain more noticeable, particularly for the scale configuration of 7.39, where PWM exhibits substantially higher positive bootstrap bias at smaller sample sizes. However, this does not necessarily indicate that a larger scale parameter inherently leads to greater shape estimation bias. Since the bootstrap procedure uses the first simulated replication as the original sample, the observed bias is conditional on that particular sample and may reflect finite-sample variation.  
   
 
 ```{r scale-bias-compare,echo=FALSE}
@@ -1175,11 +1175,11 @@ knitr::kable(
 )
 ```
   
-  The scale estimates (See Table. \@ref(tab:scale-bias-compare) produced by both estimators generally accurate compared to the true scale parameters. For a shape parameter of 5, both estimators produce estimates close to the true scale values across all parameter configurations. As the sample size increases, the confidence intervals become narrower, indicating improved estimation precision. At a sample size of 5,000, both estimators perform comparably, with their estimates and confidence intervals closely aligned with the true scale values.  
+  The scale estimates (See Table \@ref(tab:scale-bias-compare)) produced by both estimators generally accurate compared to the true scale parameters. For a shape parameter of 5, both estimators produce estimates close to the true scale values across all parameter configurations. As the sample size increases, the confidence intervals become narrower, indicating improved estimation precision. At a sample size of 5,000, both estimators perform comparably, with their estimates and confidence intervals closely aligned with the true scale values.  
 
 For a shape parameter of 1.11, greater variation in the scale estimates is observed, particularly at smaller sample sizes and larger scale configurations. This may be associated with the heavier right tail of the distribution, which increases the influence of extreme observations on parameter estimation. Nevertheless, as the sample size increases to 5,000, both estimators produce estimates close to the corresponding true scale values. Although PWM tends to produce slightly higher estimates than MLE in some configurations, the differences are relatively small, and both estimators demonstrate reasonable performance under uncontaminated conditions.  
 
-```{r scale-bias,echo=FALSE}
+```{r scale-bias,echo=FALSE,fig.cap="Scale Bootstrap Bias Across Difference Scale"}
 
 # Plot shape bias
 ggplot(
@@ -1282,7 +1282,7 @@ sample_moments_contam <- samples_contam %>%
 moment_summary_contam <- sample_moments_contam %>%
   group_by(sample_size, 
            shape=round(shape,2), 
-           scale=round(scale),2) %>%
+           scale=round(scale,2)) %>%
   summarise(
     mean_of_medians = round(mean(sample_median),4),
 
@@ -1291,27 +1291,29 @@ moment_summary_contam <- sample_moments_contam %>%
     mean_skewness = round(mean(sample_skewness),4),
     mean_kurtosis = round(mean(sample_kurtosis),4),
     .groups = "drop"
-  )
+  ) %>%
+  arrange(shape,scale,sample_size)
 ```
 
-```{r tab-contam-summary,echo=FALSE}
+```{r contam-summary,echo=FALSE}
 knitr::kable(
   moment_summary_contam%>%
-    filter(shape == 5) %>%
     select(sample_size,shape,scale,mean_of_medians,mean_of_sds,mean_skewness,mean_kurtosis),
   col.names = c("Sample Size","Shape","Scale", "Avg. Median","Avg. Standard deviation" ,"Avg. Skewness","Avg. Kurtosis"),
-  caption = "Descriptive Statistics for Fisk Distribution with Contamination (Shape = 5)"
-)
+  caption = "Descriptive Statistics for Fisk Distribution with Contamination"
+) %>%
+  kableExtra::kable_styling(latex_options = "HOLD_position")
 ```
-```{r,echo=FALSE}
-knitr::kable(
-  moment_summary_contam%>%
-    filter(shape == 1.11) %>%
-    select(sample_size,shape,scale,mean_of_medians,mean_of_sds,mean_skewness,mean_kurtosis),
-  col.names = c("Sample Size","Shape Setup","Scale Setup","Avg. Median","Avg. Standard deviation" ,"Avg. Sknewess)","Avg. Kurtosis"),
-  caption = "Descriptive Statistics for Fisk Distribution with Contamination (Shape = 1.11)"
-)
-```
+
+Table \@ref(tab:contam-summary) presents the statistics of the contaminated samples generated by combining 90% observations from the Fisk distribution with 10% observations from a Uniform(5,15) distribution. The results show that contamination affects the distribution of the sample statistics, particularly for a shape parameter of 1.11.  
+  
+  For a shape parameter of 1.11, the average sample standard deviation, skewness and kurtosis are substantially larger and more variable across the sample sizes and scale parameters. It is worth noticing that the standard deviation, skewness and kurtosis for non-contamination are already unstable as variance, skewness and kurtosis do not exist with shape parameter less than 2. However the statistics worsen off as the result of the introduction of observations from the upper range of the uniform distribution.  
+  In comparison, when the shape parameter is 5, the descriptive statistics are considerably more stable.
+The median is, however, off from the corresponding scale parameter, which the median supposed to converge to. The skewness for contaminated sample follows a downward trend as the sample size increase, compared to the relatively stable skewness of uncontaminated observation (See Table \@ref(tab:stat-shape5)). This shows a weakening influence of the contaminated observations relative to overall sample size .  
+  
+  The contaminated samples also generally exhibit lower kurtosis than their uncontaminated counterparts, despite retaining a positively skewed distribution with a long right tail. This may be because the additional observations from the Uniform(5,15) distribution spread the sample values across a wider upper range. This ultimately changes the overall observation distribution and reducing the relative contribution of extreme values to the fourth central moment, which used to calculate kurtosis.  
+  
+  The average sample median also tends to be higher than the theoretical scale parameter in several configurations. This suggests that the additional upper-range observations have an influence to the location of the sample distribution, despite the median being less sensitive to extreme values. Overall, the results indicate that contamination has a noticeable effect on the descriptive characteristics of samples generated from a log-logistic distribution.
 
   
 ### Bias evaluation.  
@@ -1629,11 +1631,12 @@ knitr::kable(
   ),
   booktabs = TRUE,
   align = "c"
-)
+) %>%
+  kableExtra::kable_styling(latex_options = "HOLD_position")
 ```
 
   
-  In terms of shape estimates, the results in Table. \@(ref:shape-contam-stat) show that contamination affects the performance of both MLE and PWM, although the magnitude of the effect varies across parameter configurations. Regarding shape estimates, for a shape parameter of 5, both estimators produce substantially lower shape estimates than the true value of 5 when the scale parameter is 1.00 and 2.72. This pattern remains even as the sample size increases. For example, at \(n=5,000\), the MLE estimates are 2.7974 and 3.7057 for scales of 1.00 and 2.72, respectively, while PWM produces estimates of 1.9495 and 3.2584. In contrast, when the scale parameter is 7.39, both estimators produce estimates much closer to the true shape parameter, with their confidence intervals containing 5 at sample sizes of 500 and 5,000. This suggests that the impact of contamination on shape estimation varies considerably depending on the underlying parameter configuration.  
+  In terms of shape estimates, the results in Table. \@ref(tab:shape-contam-stat) show that contamination affects the performance of both MLE and PWM, although the magnitude of the effect varies across parameter configurations. Regarding shape estimates, for a shape parameter of 5, both estimators produce substantially lower shape estimates than the true value of 5 when the scale parameter is 1.00 and 2.72. This pattern remains even as the sample size increases. For example, at \(n=5,000\), the MLE estimates are 2.7974 and 3.7057 for scales of 1.00 and 2.72, respectively, while PWM produces estimates of 1.9495 and 3.2584. In contrast, when the scale parameter is 7.39, both estimators produce estimates much closer to the true shape parameter, with their confidence intervals containing 5 at sample sizes of 500 and 5,000. This suggests that the impact of contamination on shape estimation varies considerably depending on the underlying parameter configuration.  
   
   For shape paramter of 1.11, the effect of contamination is apparent for at scale value 1. The MLE 95% confidence interval does not include the true paramter, suggesting that the estimators underestimate the paramter. On the contrary, the PWM estimates tend to overestimate the shape parameter at scale value 1 and 2.72, where the true estimates lie under the confidence interval.  
 
@@ -1676,7 +1679,7 @@ knitr::kable(
 ```
 
   
-  In terms of scale estimates (See Table. \@(tab:scale-contam-stat), particularly for a shape parameter of 5, both estimators generally produce estimates slightly higher than the true scale values of 1.00, 2.72 and 7.39. For example, at a sample size of 5,000, MLE estimates the scale as 1.0956, 2.9347 and 7.5696, respectively. PWM produces similar results, although its estimates are generally slightly higher for the first two scale configurations. This suggests that both estimators experience some upward estimation bias under contamination, even as the sample size increases.  
+  In terms of scale estimates (See Table \@ref(tab:scale-contam-stat)), particularly for a shape parameter of 5, both estimators generally produce estimates slightly higher than the true scale values of 1.00, 2.72 and 7.39. For example, at a sample size of 5,000, MLE estimates the scale as 1.0956, 2.9347 and 7.5696, respectively. PWM produces similar results, although its estimates are generally slightly higher for the first two scale configurations. This suggests that both estimators experience some upward estimation bias under contamination, even as the sample size increases.  
   
   For a shape parameter of 1.11, the impact of contamination appears more substantial, particularly for scale values of 1.00 and 2.72. At a sample size of 5,000, MLE estimates the scale as 1.3128 and 3.2853, while PWM produces higher estimates of 1.5040 and 3.4798, respectively. This indicates that PWM is more sensitive to contamination under these configurations. The bootstrap confidence intervals also tend to be wider than those obtained from uncontaminated data, suggesting greater variability in the estimates due to the additional observations generated from \(U(5,15)\).  
   
@@ -1702,4 +1705,6 @@ knitr::kable(
   
   Overall, both MLE and PWM are suitable approaches for estimating the parameters of the Fisk distribution under uncontaminated conditions, although their relative performance varies with the underlying parameter configuration. MLE generally demonstrated greater robustness than PWM in several of the contaminated scenarios investigated. However, both estimators are affected by contamination. Understanding the heavy right tailed characteristic of the LLD plus the impact of choosing the contamination was crucial in explaining why PWM estimates are impacted more compared to outputs from MLE estimators. 
 
-  One limitation of this experiment is that bootstrap analysis was performed using only the first simulated replication for each parameter configuration and sample size. Consequently, the estimated bootstrap bias and confidence intervals are conditional on the selected original samples and may not fully represent the variability of the estimators across independent samples. Future work could address this limitation by evaluating estimator bias and variability across all Monte Carlo replications, investigating alternative contamination distributions and proportions, and comparing additional robust estimation methods.
+  One limitation of this experiment is that bootstrap analysis was performed using only the first simulated replication for each parameter configuration and sample size. Consequently, the estimated bootstrap bias and confidence intervals are conditional on the selected original samples and may not fully represent the variability of the estimators across independent samples. Future work could address this limitation by evaluating estimator bias and variability across all Monte Carlo replications, investigating alternative contamination distributions and proportions, and comparing additional robust estimation methods.  
+
+# Bibliography.  
